@@ -250,9 +250,9 @@ TERMUOS_LIB_INC := -I$(TERMUOS_LIB_DIR)/include
 TERMUOS_LIB_OUT := $(BUILD_DIR)/libtermuos
 TERMUOS_LIB_A   := $(TERMUOS_LIB_OUT)/libtermuos.a
 
-TSYS_CC      := clang
-TSYS_LDFLAGS := -fuse-ld=lld -target x86_64-elf
-TSYS_CFLAGS  := -target x86_64-elf -static -nostdlib -no-pie -ffreestanding \
+TSYS_CC      := gcc
+TSYS_LD      ?= ld.lld
+TSYS_CFLAGS  := -static -nostdlib -no-pie -ffreestanding \
                 -fno-stack-protector -fno-asynchronous-unwind-tables \
                 -fcf-protection=none -O2 -Wall \
                 -fno-pic -m64 \
@@ -295,58 +295,58 @@ $(TSYS_OUT)/echo.tsys: tsys/echo/echo.c $(TSYS_CRT0) $(TERMUOS_LIB_A) $(TLIBC_A)
 
 $(TSYS_OUT)/uname.tsys: tsys/uname/uname.c $(TSYS_CRT0) $(TERMUOS_LIB_A) $(TLIBC_A) $(TSYS_HDRS) | $(TSYS_OUT)
 	$(Q)printf "  [TSYS]  uname.tsys\n"
-	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TSYS_LDFLAGS) $(TLIBC_INC) -o $@ \
+	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TLIBC_INC) -o $@ \
 		$(TSYS_CRT0) tsys/uname/uname.c $(TLIBC_A) $(TERMUOS_LIB_A)
 
 $(TSYS_OUT)/cat.tsys: tsys/cat/cat.c $(TSYS_CRT0) $(TERMUOS_LIB_A) $(TLIBC_A) $(TSYS_HDRS) | $(TSYS_OUT)
 	$(Q)printf "  [TSYS]  cat.tsys\n"
-	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TSYS_LDFLAGS) $(TLIBC_INC) -o $@ \
+	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TLIBC_INC) -o $@ \
 		$(TSYS_CRT0) tsys/cat/cat.c $(TLIBC_A) $(TERMUOS_LIB_A)
 
 $(TSYS_OUT)/edit.tsys: tsys/edit/edit.c $(TSYS_CRT0) $(TERMUOS_LIB_A) $(TLIBC_A) $(TSYS_HDRS) | $(TSYS_OUT)
 	$(Q)printf "  [TSYS]  edit.tsys\n"
-	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TSYS_LDFLAGS) $(TLIBC_INC) -o $@ \
+	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TLIBC_INC) -o $@ \
 		$(TSYS_CRT0) tsys/edit/edit.c $(TLIBC_A) $(TERMUOS_LIB_A)
 
 $(TSYS_OUT)/lsdrv.tsys: tsys/lsdrv/lsdrv.c $(TSYS_CRT0) $(TERMUOS_LIB_A) $(TLIBC_A) $(TSYS_HDRS) | $(TSYS_OUT)
 	$(Q)printf "  [TSYS]  lsdrv.tsys\n"
-	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TSYS_LDFLAGS) $(TLIBC_INC) -o $@ \
+	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TLIBC_INC) -o $@ \
 		$(TSYS_CRT0) tsys/lsdrv/lsdrv.c $(TLIBC_A) $(TERMUOS_LIB_A)
 
 $(TSYS_OUT)/help.tsys: tsys/help/help.c $(TSYS_CRT0) $(TERMUOS_LIB_A) $(TLIBC_A) $(TSYS_HDRS) | $(TSYS_OUT)
 	$(Q)printf "  [TSYS]  help.tsys\n"
-	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TSYS_LDFLAGS) $(TLIBC_INC) -o $@ \
+	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TLIBC_INC) -o $@ \
 		$(TSYS_CRT0) tsys/help/help.c $(TLIBC_A) $(TERMUOS_LIB_A)
 
 $(TSYS_OUT)/fetch.tsys: tsys/fetch/fetch.c $(TSYS_CRT0) $(TERMUOS_LIB_A) $(TLIBC_A) $(TSYS_HDRS) | $(TSYS_OUT)
 	$(Q)printf "  [TSYS]  fetch.tsys\n"
-	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TSYS_LDFLAGS) $(TLIBC_INC) -o $@ \
+	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TLIBC_INC) -o $@ \
 		$(TSYS_CRT0) tsys/fetch/fetch.c $(TLIBC_A) $(TERMUOS_LIB_A)
 
 $(TSYS_OUT)/hello_tlibc.tsys: tsys/hello_tlibc/hello.c $(TSYS_CRT0) $(TERMUOS_LIB_A) $(TLIBC_A) $(TSYS_HDRS) | $(TSYS_OUT)
 	$(Q)printf "  [TSYS]  hello_tlibc.tsys\n"
-	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TSYS_LDFLAGS) $(TLIBC_INC) -o $@ \
+	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TLIBC_INC) -o $@ \
 		$(TSYS_CRT0) tsys/hello_tlibc/hello.c $(TLIBC_A) $(TERMUOS_LIB_A)
 
 $(TSYS_OUT)/about.tsys: usr/src/about/main.c $(TSYS_CRT0) $(TERMUOS_LIB_A) $(TLIBC_A) $(LIBLUNA_A) $(TSYS_HDRS) | $(TSYS_OUT)
 	$(Q)printf "  [TSYS]  about.tsys\n"
-	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TSYS_LDFLAGS) $(TLIBC_INC) $(LIBLUNA_INC) -o $@ \
+	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TLIBC_INC) $(LIBLUNA_INC) -o $@ \
 		$(TSYS_CRT0) usr/src/about/main.c $(LIBLUNA_A) $(TERMUOS_LIB_A) $(TLIBC_A)
 
 $(TSYS_OUT)/httpget.tsys: tsys/httpget/httpget.c $(TSYS_CRT0) $(TERMUOS_LIB_A) $(TLIBC_A) $(TSYS_HDRS) | $(TSYS_OUT)
 	$(Q)printf "  [TSYS]  httpget.tsys\n"
-	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TSYS_LDFLAGS) $(TLIBC_INC) -o $@ \
+	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TLIBC_INC) -o $@ \
 		$(TSYS_CRT0) tsys/httpget/httpget.c $(TLIBC_A) $(TERMUOS_LIB_A)
 
 $(TSYS_OUT)/tup.tsys: tsys/tup/tup.c $(TSYS_CRT0) $(TERMUOS_LIB_A) $(TLIBC_A) $(TSYS_HDRS) | $(TSYS_OUT)
 	$(Q)printf "  [TSYS]  tup.tsys\n"
-	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TSYS_LDFLAGS) $(TLIBC_INC) -o $@ \
+	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TLIBC_INC) -o $@ \
 		$(TSYS_CRT0) tsys/tup/tup.c $(TLIBC_A) $(TERMUOS_LIB_A)
 
 $(TSYS_OUT)/tls_toy.tsys: tsys/tls_toy/tls_toy.c $(TSYS_CRT0) \
 		$(TLIBC_A) $(TERMUOS_LIB_A) | $(TSYS_OUT)
 	$(Q)printf "  [TSYS]  tls_toy.tsys\n"
-	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TSYS_LDFLAGS) $(TERMUOS_LIB_INC) -o $@ \
+	$(Q)$(TSYS_CC) $(TSYS_CFLAGS) $(TERMUOS_LIB_INC) -o $@ \
 		$(TSYS_CRT0) tsys/tls_toy/tls_toy.c \
 		$(TERMUOS_LIB_A) $(TLIBC_A)
 
