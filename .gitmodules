@@ -4,6 +4,3 @@
 [submodule "usr/lib/tlibc"]
 	path = usr/lib/tlibc
 	url = https://github.com/TermuOS-Project/tlibc.git
-[submodule "usr/lib/mbedtls"]
-	path = usr/lib/mbedtls
-	url = https://github.com/Mbed-TLS/mbedtls.git
