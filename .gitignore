@@ -14,3 +14,5 @@ test.img
 tests-serial.log
 *.o
 *.a
+build/
+cmake-build-*/
