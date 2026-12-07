@@ -23,4 +23,6 @@ if(TERMUOS_BUILD_LUNA)
     endif()
 endif()
 
+include(${CMAKE_SOURCE_DIR}/cmake/IsoRun.cmake)
+
 message(STATUS "cmake --build build --target luna")
