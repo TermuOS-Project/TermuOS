@@ -6,11 +6,21 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 
 enable_language(ASM_NASM)
 
+option(TERMUOS_BUILD_LUNA "Build Luna compositor (.tsys)" ON)
+
 add_subdirectory(tools)
 add_subdirectory(usr/lib/tlibc)
 add_subdirectory(usr/lib/libtermuos)
 add_subdirectory(tsys)
 add_subdirectory(kernel)
 
-message(STATUS "Build: cmake -B build && cmake --build build")
-message(STATUS "Kernel: still use make iso / make run")
+if(TERMUOS_BUILD_LUNA)
+    if(EXISTS "${CMAKE_SOURCE_DIR}/usr/src/luna/CMakeLists.txt")
+        set(TERMUOS_ROOT "${CMAKE_SOURCE_DIR}")
+        add_subdirectory(usr/src/luna)
+    else()
+        message(WARNING "Luna CMakeLists missing - run: git submodule update --init usr/src/luna")
+    endif()
+endif()
+
+message(STATUS "cmake --build build --target luna")
