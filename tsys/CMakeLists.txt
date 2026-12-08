@@ -17,3 +17,7 @@ add_tsys(hello_tlibc  hello_tlibc/hello.c)
 add_tsys(httpget      httpget/httpget.c)
 add_tsys(tup          tup/tup.c)
 add_tsys(tls_toy      tls_toy/tls_toy.c)
+add_tsys(about
+    ${CMAKE_SOURCE_DIR}/usr/src/about/main.c
+    libluna
+)

@@ -11,6 +11,7 @@ option(TERMUOS_BUILD_LUNA "Build Luna compositor (.tsys)" ON)
 add_subdirectory(tools)
 add_subdirectory(usr/lib/tlibc)
 add_subdirectory(usr/lib/libtermuos)
+add_subdirectory(usr/lib/libluna)
 add_subdirectory(tsys)
 add_subdirectory(kernel)
 

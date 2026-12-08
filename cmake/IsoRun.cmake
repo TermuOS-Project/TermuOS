@@ -1,22 +1,13 @@
 find_program(XORRISO xorriso REQUIRED)
 find_program(QEMU_SYSTEM_X86_64 qemu-system-x86_64 REQUIRED)
 
-set(TERMUOS_ISO_DIR     "${CMAKE_BINARY_DIR}/iso")
-set(TERMUOS_ISO_FILE    "${CMAKE_BINARY_DIR}/termuos.iso")
-set(TERMUOS_DISK_IMG    "${CMAKE_BINARY_DIR}/disk.img")
-set(TERMUOS_LIMINE_DIR  "${CMAKE_SOURCE_DIR}/limine")
-set(TERMUOS_LIMINE_CONF "${CMAKE_SOURCE_DIR}/limine.conf")
-
-# Kernel output
-set(TERMUOS_KERNEL_ELF "${CMAKE_BINARY_DIR}/kernel.elf")
-if(TARGET kernel.elf)
-    # if add_executable(kernel.elf) puts it under kernel/
-    set(TERMUOS_KERNEL_ELF "$<TARGET_FILE:kernel.elf>")
-endif()
-# Prefer absolute path after build; custom command uses build/kernel.elf
-set(TERMUOS_KERNEL_PATH "${CMAKE_BINARY_DIR}/kernel.elf")
-
-set(TERMUOS_TSYS_DIR "${CMAKE_BINARY_DIR}/tsys")
+set(TERMUOS_ISO_DIR      "${CMAKE_BINARY_DIR}/iso")
+set(TERMUOS_ISO_FILE     "${CMAKE_BINARY_DIR}/termuos.iso")
+set(TERMUOS_DISK_IMG     "${CMAKE_BINARY_DIR}/disk.img")
+set(TERMUOS_LIMINE_DIR   "${CMAKE_SOURCE_DIR}/limine")
+set(TERMUOS_LIMINE_CONF  "${CMAKE_SOURCE_DIR}/limine.conf")
+set(TERMUOS_KERNEL_PATH  "${CMAKE_BINARY_DIR}/kernel.elf")
+set(TERMUOS_TSYS_DIR     "${CMAKE_BINARY_DIR}/tsys")
 
 set(TERMUOS_ISO_APPS
     echo.tsys
@@ -27,6 +18,7 @@ set(TERMUOS_ISO_APPS
     help.tsys
     fetch.tsys
     hello_tlibc.tsys
+    about.tsys
     httpget.tsys
     tup.tsys
     tls_toy.tsys
@@ -53,13 +45,16 @@ foreach(app ${TERMUOS_ISO_APPS})
     )
 endforeach()
 
+# ISO
 add_custom_command(
-    OUTPUT ${_ISO_STAMP} ${TERMUOS_ISO_FILE}
+    OUTPUT ${TERMUOS_ISO_FILE}
     COMMAND ${CMAKE_COMMAND} -E rm -rf ${TERMUOS_ISO_DIR}
     COMMAND ${CMAKE_COMMAND} -E make_directory ${TERMUOS_ISO_DIR}/boot/bin
     COMMAND ${CMAKE_COMMAND} -E make_directory ${TERMUOS_ISO_DIR}/boot/icons
 
-    COMMAND ${CMAKE_COMMAND} -E copy ${TERMUOS_KERNEL_PATH} ${TERMUOS_ISO_DIR}/boot/kernel.elf
+    COMMAND ${CMAKE_COMMAND} -E copy
+            ${TERMUOS_KERNEL_PATH}
+            ${TERMUOS_ISO_DIR}/boot/kernel.elf
 
     COMMAND ${CMAKE_COMMAND} -E copy
             ${TERMUOS_LIMINE_DIR}/limine-bios.sys
@@ -68,12 +63,16 @@ add_custom_command(
             ${TERMUOS_LIMINE_DIR}/BOOTX64.EFI
             ${TERMUOS_ISO_DIR}/boot/
 
-    COMMAND ${CMAKE_COMMAND} -E copy ${TERMUOS_LIMINE_CONF} ${TERMUOS_ISO_DIR}/limine.conf
+    COMMAND ${CMAKE_COMMAND} -E copy
+            ${TERMUOS_LIMINE_CONF}
+            ${TERMUOS_ISO_DIR}/limine.conf
 
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${CMAKE_SOURCE_DIR}/assets/icons ${TERMUOS_ISO_DIR}/boot/icons
+            ${CMAKE_SOURCE_DIR}/assets/icons
+            ${TERMUOS_ISO_DIR}/boot/icons
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            ${CMAKE_SOURCE_DIR}/assets/logo.png ${TERMUOS_ISO_DIR}/boot/logo.png
+            ${CMAKE_SOURCE_DIR}/assets/logo.png
+            ${TERMUOS_ISO_DIR}/boot/logo.png
 
     ${_ISO_COPY_CMDS}
 
@@ -87,12 +86,11 @@ add_custom_command(
             limine.conf=${TERMUOS_ISO_DIR}/limine.conf
             -o ${TERMUOS_ISO_FILE}
 
-    COMMAND ${CMAKE_COMMAND} -E touch ${_ISO_STAMP}
-
     DEPENDS
-        kernel
+        kernel.elf
         tsys_all
         luna
+        about.tsys
         ${TERMUOS_LIMINE_CONF}
     COMMENT "ISO termuos.iso"
     VERBATIM
@@ -101,20 +99,20 @@ add_custom_command(
 
 add_custom_target(iso DEPENDS ${TERMUOS_ISO_FILE})
 
-# run
+# QEMU run
 add_custom_target(run
-    DEPENDS iso disk
-    COMMAND ${QEMU_SYSTEM_X86_64}
-            -cdrom ${TERMUOS_ISO_FILE}
-            -cpu qemu64,+syscall
-            -m 125M
-            -netdev user,id=net0,hostfwd=tcp::8080-:8080
-            -device virtio-net-pci,netdev=net0,disable-modern=on
-            -device virtio-gpu-pci
-            -audiodev sdl,id=snd
-            -device virtio-sound-pci,audiodev=snd
-            -drive file=${TERMUOS_DISK_IMG},format=raw,if=ide
-            -serial stdio
-    USES_TERMINAL
-    COMMENT "QEMU TermuOS"
+  DEPENDS iso disk kernel.elf
+  COMMAND ${QEMU_SYSTEM_X86_64}
+          -cdrom ${TERMUOS_ISO_FILE}
+          -cpu qemu64,+syscall
+          -m 125M
+          -netdev user,id=net0,hostfwd=tcp::8080-:8080
+          -device virtio-net-pci,netdev=net0,disable-modern=on
+          -device virtio-gpu-pci
+          -audiodev sdl,id=snd
+          -device virtio-sound-pci,audiodev=snd
+          -drive file=${TERMUOS_DISK_IMG},format=raw,if=ide
+          -serial stdio
+  USES_TERMINAL
+  COMMENT "QEMU TermuOS"
 )
