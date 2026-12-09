@@ -3,4 +3,7 @@
 	url = git@github.com:TermuOS-Project/Luna.git
 [submodule "usr/lib/tlibc"]
 	path = usr/lib/tlibc
-	url = https://github.com/TermuOS-Project/tlibc.git
+	url = git@github.com:TermuOS-Project/tlibc.git
+[submodule "usr/src/tide"]
+	path = usr/src/tide
+	url = git@github.com:Ronnie-Harrod/Tide.git
