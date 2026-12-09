@@ -18,6 +18,7 @@ Usage: ./run.sh [options]
   -d, --disk    delete disk.img (reinstall /bin from ISO modules)
   -j N          parallel jobs (default: $JOBS)
   -t TARGET     only build TARGET, then exit
+  --test        run unit tests on host
   -h, --help    this help
 
 Uses: CC=$CC  CXX=$CXX  (override with env)
@@ -27,15 +28,17 @@ EOF
 CLEAN=0
 FRESH_DISK=0
 TARGET=""
+TESTS=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    -c|--clean) CLEAN=1; shift ;;
-    -d|--disk)  FRESH_DISK=1; shift ;;
-    -j)         JOBS="$2"; shift 2 ;;
-    -t)         TARGET="$2"; shift 2 ;;
-    -h|--help)  usage; exit 0 ;;
-    *)          echo "unknown: $1"; usage; exit 1 ;;
+    -c|--clean)        CLEAN=1; shift ;;
+    -d|--disk)         FRESH_DISK=1; shift ;;
+    -j)                JOBS="$2"; shift 2 ;;
+    -t)                TARGET="$2"; shift 2 ;;
+    --test|--tests)    TESTS=1; shift ;;
+    -h|--help)         usage; exit 0 ;;
+    *)                 echo "unknown: $1"; usage; exit 1 ;;
   esac
 done
 
@@ -43,6 +46,15 @@ CMAKE_ARGS=(
   -DCMAKE_C_COMPILER="$CC"
   -DCMAKE_CXX_COMPILER="$CXX"
 )
+
+if [ "$TESTS" -eq 1 ]; then
+  if [[ ! -f "$BUILD/CMakeCache.txt" ]]; then
+    cmake -B "$BUILD" -S "$ROOT" "${CMAKE_ARGS[@]}"
+  fi
+  cmake --build "$BUILD" --target host_tests -j"$JOBS"
+  ctest --test-dir "$BUILD" --output-on-failure
+  exit $?
+fi
 
 if [[ "$CLEAN" -eq 1 ]]; then
   rm -rf "$BUILD"
