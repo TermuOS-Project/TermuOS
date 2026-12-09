@@ -9,6 +9,7 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 enable_language(ASM_NASM)
 
 option(TERMUOS_BUILD_LUNA "Build Luna compositor (.tsys)" ON)
+option(TERMUOS_BUILD_TIDE "Build Tide shell (.tsys)" ON)
 
 add_subdirectory(tools)
 add_subdirectory(usr/lib/tlibc)
@@ -24,6 +25,15 @@ if(TERMUOS_BUILD_LUNA)
         add_subdirectory(usr/src/luna)
     else()
         message(WARNING "Luna CMakeLists missing - run: git submodule update --init usr/src/luna")
+    endif()
+endif()
+
+if (TERMUOS_BUILD_TIDE)
+    if(EXISTS "${CMAKE_SOURCE_DIR}/usr/src/tide/CMakeLists.txt")
+        set(TERMUOS_ROOT "${CMAKE_SOURCE_DIR}")
+        add_subdirectory(usr/src/tide)
+    else()
+        message(WARNING "Tide CMakeLists missing - run: git submodule update --init usr/src/tide")
     endif()
 endif()
 

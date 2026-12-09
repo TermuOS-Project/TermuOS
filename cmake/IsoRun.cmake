@@ -23,6 +23,7 @@ set(TERMUOS_ISO_APPS
     tup.tsys
     tls_toy.tsys
     luna.tsys
+    tide.tsys
 )
 
 # disk.img
@@ -90,6 +91,7 @@ add_custom_command(
         kernel.elf
         tsys_all
         luna
+        tide
         about.tsys
         ${TERMUOS_LIMINE_CONF}
     COMMENT "ISO termuos.iso"

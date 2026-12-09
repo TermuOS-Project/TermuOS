@@ -295,8 +295,10 @@ static uint64_t sys_read(uint64_t fd, uint64_t buf, uint64_t len)
     /* fd 0: stdin — hand back one keystroke at a time. */
     if ((int)fd == 0)
     {
-        while (!keyboard_haschar())
-            scheduler_yield();
+        while (!keyboard_haschar()) {
+            /* allow keyboard IRQ; stay on this syscall stack */
+            __asm__ volatile("sti; hlt");
+        }
         char c = keyboard_getchar();
         if (copy_to_user(proc, buf, &c, 1) < 0)
             return (uint64_t)-1;
