@@ -628,22 +628,59 @@ static long sys_fb_getpixel(uint64_t x, uint64_t y)
     return (long)(uint32_t)fb_getpixel(x, y);
 }
 
-static uint64_t sys_spawn(uint64_t path_addr)
+#define SPAWN_MAX_ARGS 16
+#define SPAWN_ARG_MAX  128
+
+static uint64_t sys_spawn(uint64_t path_addr, uint64_t argc_u, uint64_t argv_addr)
 {
-    if (!path_addr)
-        return (uint64_t)-1;
-
-    process_t *proc = cur_proc();
+    process_t *caller = cur_proc();
     char path[VFS_PATH_MAX];
+    char argbuf[SPAWN_MAX_ARGS][SPAWN_ARG_MAX];
+    char *kargv[SPAWN_MAX_ARGS + 1];
+    int argc = (int)argc_u;
 
-    if (!proc || copy_user_str(proc, path, path_addr, sizeof path) < 0)
+    if (!caller || !path_addr)
         return (uint64_t)-1;
-    if (proc->pagemap)
-        vmm_switch(proc->pagemap);
+    if (caller->pagemap)
+        vmm_switch(caller->pagemap);
+
+    if (copy_user_str(caller, path, path_addr, sizeof path) < 0)
+        return (uint64_t)-1;
     if (path[0] == '\0')
         return (uint64_t)-1;
 
-    int pid = exec_launch(path, 0xffffffff);
+    if (argc < 0)
+        argc = 0;
+    if (argc > SPAWN_MAX_ARGS)
+        argc = SPAWN_MAX_ARGS;
+
+    /* No argv from user -> single arg = path */
+    if (argc == 0 || argv_addr == 0) {
+        kargv[0] = path;
+        kargv[1] = 0;
+        argc = 1;
+    } else {
+        for (int i = 0; i < argc; i++) {
+            uint64_t str_uva = 0;
+            if (copy_from_user(caller, &str_uva, argv_addr + (uint64_t)i * 8, 8) < 0)
+                return (uint64_t)-1;
+            if (!str_uva) {
+                argc = i;
+                break;
+            }
+            if (copy_user_str(caller, argbuf[i], str_uva, SPAWN_ARG_MAX) < 0)
+                return (uint64_t)-1;
+            kargv[i] = argbuf[i];
+        }
+        kargv[argc] = 0;
+        if (argc == 0) {
+            kargv[0] = path;
+            kargv[1] = 0;
+            argc = 1;
+        }
+    }
+
+    int pid = exec_launch_args(path, 0xffffffffu, argc, kargv);
     return (pid < 0) ? (uint64_t)-1 : (uint64_t)pid;
 }
 
@@ -1086,7 +1123,7 @@ syscall_dispatch(uint64_t num, uint64_t a, uint64_t b, uint64_t c, uint64_t d, u
     case SYS_FB_PUTPIXEL:
         return sys_fb_putpixel(a, b, (uint32_t)c);
     case SYS_SPAWN:
-        return sys_spawn(a);
+        return sys_spawn(a, b, c);
     case SYS_WAIT:
         return sys_wait(a);
     case SYS_LSDRV:
