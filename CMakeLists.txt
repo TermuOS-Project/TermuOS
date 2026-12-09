@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(TermuOS LANGUAGES C CXX ASM)
 
+enable_testing()
+
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 
@@ -14,6 +16,7 @@ add_subdirectory(usr/lib/libtermuos)
 add_subdirectory(usr/lib/libluna)
 add_subdirectory(tsys)
 add_subdirectory(kernel)
+add_subdirectory(tests)
 
 if(TERMUOS_BUILD_LUNA)
     if(EXISTS "${CMAKE_SOURCE_DIR}/usr/src/luna/CMakeLists.txt")
