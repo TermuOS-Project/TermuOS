@@ -22,3 +22,4 @@ add_tsys(about
     libluna
 )
 add_tsys(ls           ls/ls.c)
+add_tsys(clear        clear/clear.c)
