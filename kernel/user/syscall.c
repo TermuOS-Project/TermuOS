@@ -116,34 +116,30 @@ static uint64_t sys_mmap(uint64_t addr, uint64_t len, uint64_t prot,
     (void)off;
     (void)fd;
 
-    if (!(flags & MMAP_MAP_ANON))
-        return (uint64_t)-1; /* ENOSYS — file mmap not supported */
-
-    if (len == 0)
+    process_t *proc = cur_proc();
+    if (!proc || !proc->pagemap)
         return (uint64_t)-1;
+    if (!(flags & MMAP_MAP_ANON) || len == 0)
+        return (uint64_t)-1;
+
+    vmm_switch(proc->pagemap);
 
     uint64_t pages = (len + PAGE_SIZE - 1) / PAGE_SIZE;
     uint64_t virt;
 
     if ((flags & MMAP_MAP_FIXED) && addr != 0)
         virt = addr;
-    else
-    {
-        virt = (mmap_bump + 0xFFF) & ~0xFFFULL;
-        mmap_bump = virt + pages * PAGE_SIZE;
-        if (mmap_bump > MMAP_MAX)
-            return (uint64_t)-1;
+    else {
+        virt = (0x0000000070000000ULL - pages * PAGE_SIZE) & ~0xFFFULL;
     }
 
-    for (uint64_t i = 0; i < pages; i++)
-    {
+    for (uint64_t i = 0; i < pages; i++) {
         void *phys = pmm_alloc();
         if (!phys)
             return (uint64_t)-1;
-        vmm_map(current_user_pm, virt + i * PAGE_SIZE, (uint64_t)phys,
+        vmm_map(proc->pagemap, virt + i * PAGE_SIZE, (uint64_t)phys,
                 VMM_PRESENT | VMM_WRITE | VMM_USER);
     }
-
     return virt;
 }
 
@@ -196,6 +192,8 @@ static uint64_t sys_fstat(uint64_t fd, uint64_t buf_addr)
 
     if (!proc)
         return (uint64_t)-1;
+    if (proc->pagemap)
+        vmm_switch(proc->pagemap);
 
     /* Zero the whole struct. */
     uint8_t *p = (uint8_t *)&st;
@@ -232,10 +230,8 @@ static uint64_t sys_exit(uint64_t code)
     if (t)
         t->state = THREAD_DEAD;
 
-    scheduler_yield();
-
     for (;;)
-        __asm__ volatile("hlt");
+        __asm__ volatile("sti; hlt");
 }
 
 #define SYS_WRITE_MAX 512
@@ -348,6 +344,8 @@ static uint64_t sys_open(uint64_t path_uva, uint64_t flags, uint64_t mode)
 
     if (!proc || !path_uva)
         return (uint64_t)-1;
+    if (proc->pagemap)
+        vmm_switch(proc->pagemap);
     if (copy_user_str(proc, path, path_uva, sizeof path) < 0)
         return (uint64_t)-1;
     if (path[0] == '\0')
@@ -386,12 +384,13 @@ static uint64_t sys_close(uint64_t fd)
 
 static uint64_t sys_getpid(void)
 {
-    return 1;
+    process_t *proc = cur_proc();
+    return proc ? (uint64_t)proc->pid : 0;
 }
 
 static uint64_t sys_yield(void)
 {
-    scheduler_yield();
+    __asm__ volatile("sti; hlt");
     return 0;
 }
 
@@ -590,6 +589,8 @@ static long sys_fb_info(uint64_t out_addr)
 
     if (!proc || !out_addr)
         return -1;
+    if (proc->pagemap)
+        vmm_switch(proc->pagemap);
     if (fb_width() == 0)
         return -1;
 
@@ -689,20 +690,19 @@ static uint64_t sys_wait(uint64_t pid)
     if (pid == 0)
         return (uint64_t)-1;
 
-    for (;;)
-    {
+    for (;;) {
         process_t *p = proc_get((uint32_t)pid);
         if (!p)
             return (uint64_t)-1;
 
-        if (p->state == PROC_ZOMBIE)
-        {
+        if (p->state == PROC_ZOMBIE) {
             int code = p->exit_code;
             proc_reap(p);
             return (uint64_t)(int64_t)code;
         }
 
-        scheduler_yield();
+        /* IRQs run; do not context switch on the syscall stack */
+        __asm__ volatile("sti; hlt");
     }
 }
 
@@ -712,6 +712,8 @@ static uint64_t sys_lsdrv(uint64_t user_buf, uint64_t max)
 
     if (!proc)
         return (uint64_t)-1;
+    if (proc->pagemap)
+        vmm_switch(proc->pagemap);
 
     if (max == 0 || max > DRIVER_MAX)
         max = DRIVER_MAX;
@@ -748,6 +750,8 @@ static long sys_mouse_get_state(uint64_t user_addr)
 
     if (!proc || !user_addr)
         return -1;
+    if (proc->pagemap)
+        vmm_switch(proc->pagemap);
 
     mouse_get_state(&st);
 
@@ -769,6 +773,8 @@ static long sys_rtc_read(uint64_t user_addr)
 
     if (!proc || !user_addr)
         return -1;
+    if (proc->pagemap)
+        vmm_switch(proc->pagemap);
 
     rtc_read(&t);
 
@@ -784,6 +790,8 @@ static long sys_readdir(uint64_t fd, uint64_t idx, uint64_t name_uva)
 
     if (!proc || fd >= VFS_MAX_FDS)
         return -1;
+    if (proc->pagemap)
+        vmm_switch(proc->pagemap);
 
     if (vfs_readdir((int)fd, (uint32_t)idx, name) != 0)
         return -1;
@@ -809,6 +817,8 @@ static long sys_stat_path(uint64_t path_uva, uint64_t st_uva)
 
     if (!proc)
         return -1;
+    if (proc->pagemap)
+        vmm_switch(proc->pagemap);
     if (copy_user_str(proc, path, path_uva, sizeof path) < 0)
         return -1;
     if (vfs_stat(path, &type, &size) < 0)
@@ -832,6 +842,8 @@ static long sys_fb_blit(uint64_t uaddr)
     process_t *proc = cur_proc();
     if (!proc || !uaddr)
         return -1;
+    if (proc->pagemap)
+        vmm_switch(proc->pagemap);
 
     uint64_t w = fb_width();
     uint64_t h = fb_height();
