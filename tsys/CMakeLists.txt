@@ -21,3 +21,4 @@ add_tsys(about
     ${CMAKE_SOURCE_DIR}/usr/src/about/main.c
     libluna
 )
+add_tsys(ls           ls/ls.c)

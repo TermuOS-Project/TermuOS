@@ -24,6 +24,7 @@ set(TERMUOS_ISO_APPS
     tls_toy.tsys
     luna.tsys
     tide.tsys
+    ls.tsys
 )
 
 # disk.img
