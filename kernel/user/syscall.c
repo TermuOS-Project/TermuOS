@@ -687,21 +687,35 @@ static uint64_t sys_spawn(uint64_t path_addr, uint64_t argc_u, uint64_t argv_add
 
 static uint64_t sys_wait(uint64_t pid)
 {
-    if (pid == 0)
+    process_t *self = cur_proc();
+    if (!self)
         return (uint64_t)-1;
 
     for (;;) {
-        process_t *p = proc_get((uint32_t)pid);
-        if (!p)
-            return (uint64_t)-1;
+        if (pid == (uint64_t)-1) {
+            process_t *z = proc_find_zombie_child(self->pid);
+            if (z) {
+                int code = z->exit_code;
+                uint32_t zpid = z->pid;
+                proc_reap(z);
+                (void)zpid;
+                return (uint64_t)(int64_t)code;
+            }
+        } else {
+            if (pid == 0)
+                return (uint64_t)-1;
 
-        if (p->state == PROC_ZOMBIE) {
-            int code = p->exit_code;
-            proc_reap(p);
-            return (uint64_t)(int64_t)code;
+            process_t *p = proc_get((uint32_t)pid);
+            if (!p)
+                return (uint64_t)-1;
+
+            if (p->state == PROC_ZOMBIE) {
+                int code = p->exit_code;
+                proc_reap(p);
+                return (uint64_t)(int64_t)code;
+            }
         }
 
-        /* IRQs run; do not context switch on the syscall stack */
         __asm__ volatile("sti; hlt");
     }
 }

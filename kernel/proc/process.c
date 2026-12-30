@@ -61,6 +61,7 @@ process_t *proc_create(const char *name)
 
   process_t *p = &proc_table[slot];
   p->pid = next_pid++;
+  p->ppid = 0;
   p->state = PROC_RUNNING;
   p->exit_code = 0;
   p->pagemap = vmm_new_pagemap();
@@ -241,4 +242,16 @@ void proc_reap(process_t *p)
 
   p->state = PROC_DEAD;
   p->exit_code = 0;
+}
+
+process_t *proc_find_zombie_child(uint32_t parent_pid)
+{
+  for (int i = 0; i < MAX_PROCESSES; i++) {
+    if (proc_table[i].state != PROC_ZOMBIE)
+      continue;
+    if (proc_table[i].ppid != parent_pid)
+      continue;
+    return &proc_table[i];
+  }
+  return NULL;
 }

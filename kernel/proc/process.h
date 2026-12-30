@@ -37,3 +37,4 @@ int proc_snapshot(process_t *out, int max_out);
 int proc_kill(uint32_t pid);
 handle_table_t *proc_handles(process_t *p);
 void proc_reap(process_t *p);
+process_t *proc_find_zombie_child(uint32_t parent_pid);
