@@ -1,0 +1,4 @@
+name=luna
+exec=/bin/luna.tsys
+enabled=0
+restart=on-failure

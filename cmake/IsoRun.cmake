@@ -76,6 +76,11 @@ add_custom_command(
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
             ${CMAKE_SOURCE_DIR}/assets/logo.png
             ${TERMUOS_ISO_DIR}/boot/logo.png
+    COMMAND ${CMAKE_COMMAND} -E make_directory
+            ${TERMUOS_ISO_DIR}/boot/etc/service
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/etc/service
+            ${TERMUOS_ISO_DIR}/boot/etc/service
 
     ${_ISO_COPY_CMDS}
 

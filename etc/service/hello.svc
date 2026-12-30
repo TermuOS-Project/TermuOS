@@ -1,0 +1,4 @@
+name=hello
+exec=/bin/hello_tlibc.tsys
+enabled=0
+restart=no

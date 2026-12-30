@@ -1,0 +1,4 @@
+name=tide
+exec=/bin/tide.tsys
+enabled=1
+restart=always
