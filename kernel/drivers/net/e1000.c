@@ -41,10 +41,8 @@ struct e1000_tx_desc {
     uint16_t special;
 } __attribute__((packed));
 
-static struct e1000_tx_desc tx_ring[E1000_TX_COUNT];
-__attribute__((aligned(16)));
-static uint8_t tx_buf[E1000_TX_COUNT][2048]
-__attribute__((aligned(16)));
+static struct e1000_tx_desc tx_ring[E1000_TX_COUNT] __attribute__((aligned(16)));
+static uint8_t tx_buf[E1000_TX_COUNT][2048] __attribute__((aligned(16)));
 static uint16_t tx_tail;
 
 extern uint64_t kvirt_to_phys(void *virt);
