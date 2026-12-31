@@ -226,23 +226,26 @@ static int cmd_list(void)
 
 static int cmd_start(const char *name)
 {
-    struct svc s;
-    if (load_by_name(name, &s) != 0) {
-        printf("service: unknown unit '%s'\n", name);
+    int fd = open("/tmp/tsysd.cmd", O_WRONLY | O_CREAT | O_TRUNC);
+    if (fd < 0) {
+        printf("service: cannot write /tmp/tsysd.cmd (is tsysd up?)\n");
         return 1;
     }
 
-    printf("service: starting %s (%s)\n", s.name, s.exec);
-    long pid = spawn_path(s.exec);
-    if (pid < 0) {
-        printf("service: spawn failed\n");
-        return 1;
-    }
+    char line[64];
+    const char *pre = "start ";
+    int j = 0;
+    for (int i = 0; pre[i]; i++)
+        line[j++] = pre[i];
+    for (int i = 0; name[i] && j < 62; i++)
+        line[j++] = name[i];
+    line[j++] = '\n';
 
-    printf("service: pid %ld, waiting...\n", pid);
-    long code = wait_pid(pid);
-    printf("service: %s exited %ld\n", s.name, code);
-    return (int)code;
+    write(fd, line, (size_t)j);
+    close(fd);
+
+    printf("service: requested start %s\n", name);
+    return 0;
 }
 
 static void usage(void)

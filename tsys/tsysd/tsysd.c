@@ -25,6 +25,8 @@
 #define PATH_MAX 128
 #define LINE_MAX 160
 
+#define CMD_PATH "/tmp/tsysd.cmd"
+
 struct unit {
     char name[32];
     char exec[96];
@@ -228,6 +230,65 @@ static void on_exit_code(long code)
     }
 }
 
+static void handle_ctl(void)
+{
+    int fd = open(CMD_PATH, O_RDONLY);
+    if (fd < 0)
+        return;
+
+    char buf[128];
+    long n = read(fd, buf, sizeof(buf) - 1);
+    close(fd);
+
+    fd = open(CMD_PATH, O_WRONLY | O_TRUNC);
+    if (fd >= 0)
+        close(fd);
+    
+    if (n <= 0)
+        return;
+    buf[n] = '\0';
+
+    while (n > 0 && (buf[n - 1] == '\n' || buf[n - 1] == '\r'))
+        buf[--n] = '\0';
+
+    if (buf[0] == '\0')
+        return;
+
+    char *p = buf;
+    while (*p == ' ')
+        p++;
+
+    char cmd[16];
+    int i = 0;
+    while (*p && *p != ' ' && i < 15)
+        cmd[i++] = *p++;
+    cmd[i] = '\0';
+    while (*p == ' ')
+        p++;
+
+    char name[32];
+    i = 0;
+    while (*p && *p != ' ' && *p != '\n' && i < 31)
+        name[i++] = *p++;
+    name[i] = '\0';
+
+    if (str_eq(cmd, "start") && name[0]) {
+        for (int u = 0; u < nunits; u++) {
+            if (!str_eq(units[u].name, name))
+                continue;
+            if (units[u].running) {
+                printf("tsysd: %s already running\n", name);
+                return;
+            }
+            start_unit(&units[u]);
+            return;
+        }
+        printf("tsysd: unknown unit %s\n", name);
+    } else if (str_eq(cmd, "stop") && name[0]) {
+        printf("tsysd: stop not implemented yet\n");
+    }
+}
+
 int main(void)
 {
     printf("tsysd: starting\n");
@@ -242,6 +303,8 @@ int main(void)
         long code = wait_poll();
         if (code != (long)-1)
             on_exit_code(code);
+
+        handle_ctl();
     }
 
     return 0;

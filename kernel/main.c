@@ -90,6 +90,7 @@ void kernel_main(void)
 
         vfs_mkdir("/bin");
         vfs_mkdir("/etc");
+        vfs_mkdir("/tmp");
         vfs_mkdir("/home");
         vfs_mkdir("/home/root");
         install_bin_if_needed();
@@ -101,6 +102,7 @@ void kernel_main(void)
         vfs_mount("/", root);
         vfs_mkdir("/bin");
         vfs_mkdir("/etc");
+        vfs_mkdir("/tmp");
         vfs_mkdir("/home");
         vfs_mkdir("/home/root");
         vfs_mkdir("/mnt");
