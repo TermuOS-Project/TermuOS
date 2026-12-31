@@ -264,7 +264,7 @@ int tcp_connect(ip4_t dst, uint16_t dst_port, uint16_t local_port)
                          tcp_pcb.iss, 0, TCP_SYN, NULL, 0) < 0) {
         kprintf("tcp: SYN deferred (ARP), retrying...\n");
         for (int i = 0; i < 1000; i++) {
-            virtio_net_poll();
+            e1000_poll();
             for (volatile int j = 0; j < 10000; j++)
                 ;
         }
@@ -281,7 +281,7 @@ int tcp_connect(ip4_t dst, uint16_t dst_port, uint16_t local_port)
     kprintf("tcp: SYN_SENT " IP_FMT ":%u\n", IP_ARGS(dst), dst_port);
 
     for (int i = 0; i < 2000; i++) {
-        virtio_net_poll();
+        e1000_poll();
         for (volatile int j = 0; j < 10000; j++)
             ;
         if (tcp_pcb.state == TCP_STATE_ESTABLISHED) {
@@ -376,7 +376,7 @@ int tcp_close(void)
             tcp_pcb.state = TCP_STATE_FIN_WAIT_1;
             kprintf("tcp: FIN sent\n");
             for (int i = 0; i < 500; i++) {
-                virtio_net_poll();
+                e1000_poll();
                 if (tcp_pcb.state == TCP_STATE_CLOSED ||
                     tcp_pcb.state == TCP_STATE_TIME_WAIT)
                     break;
@@ -414,7 +414,7 @@ int tcp_accept(void)
         return -1;
 
     for (int i = 0; i < 200000; i++) {
-        virtio_net_poll();
+        e1000_poll();
         if (tcp_pcb.state == TCP_STATE_ESTABLISHED)
             return 0;
         for (volatile int j = 0; j < 10000; j++)

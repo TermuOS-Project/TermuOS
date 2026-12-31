@@ -943,7 +943,7 @@ static long sys_tcp_recv(uint64_t uva, uint64_t max)
         max = sizeof(tmp);
 
     for (int i = 0; i < 5000; i++) {
-        virtio_net_poll();
+        e1000_poll();
         if (tcp_rx_available() > 0)
             break;
         if (!tcp_is_established() && tcp_rx_available() == 0)

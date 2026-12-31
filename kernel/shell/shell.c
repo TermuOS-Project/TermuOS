@@ -558,7 +558,7 @@ static void cmd_ping(int argc, char **argv)
     /* poll RX while waiting - IRQ may not fire without MSI-X */
     for (volatile int i = 0; i < 500; i++)
     {
-        virtio_net_poll();
+        e1000_poll();
         for (volatile int j = 0; j < 100000; j++)
             ;
     }
@@ -629,7 +629,7 @@ static void cmd_smtp(int argc, char **argv)
     net_send_smtp(dst, (uint16_t)port, "termuos", from, to, subject, body);
     for (volatile int i = 0; i < 500; i++)
     {
-        virtio_net_poll();
+        e1000_poll();
         for (volatile int j = 0; j < 100000; j++)
             ;
     }
@@ -694,7 +694,7 @@ static void cmd_tcpconnect(int argc, char **argv)
     kprintf("tcp_send -> %d\n", n);
 
     for (int i = 0; i < 100000; i++) {
-        virtio_net_poll();
+        e1000_poll();
         if (tcp_rx_available() > 0)
             break;
         for (volatile int j = 0; j < 10000; j++)
@@ -765,7 +765,7 @@ static void cmd_httpserver(int argc, char **argv)
                     tcp_close();
                     goto done;
                 }
-                virtio_net_poll();
+                e1000_poll();
                 if (tcp_pcb.state == TCP_STATE_ESTABLISHED) {
                     ok = 1;
                     break;
@@ -788,7 +788,7 @@ static void cmd_httpserver(int argc, char **argv)
                 tcp_close();
                 goto done;
             }
-            virtio_net_poll();
+            e1000_poll();
             int r = tcp_recv(req + got, sizeof(req) - 1 - got);
             if (r > 0) {
                 got += (size_t)r;

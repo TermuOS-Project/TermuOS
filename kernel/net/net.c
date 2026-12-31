@@ -156,7 +156,7 @@ static int wait_smtp_line(char *line, size_t max, int ticks)
 {
     for (int i = 0; i < ticks; i++)
     {
-        virtio_net_poll();
+        e1000_poll();
         if (smtp_get_line(line, max))
             return 1;
         for (volatile int j = 0; j < 10000; j++)
@@ -207,7 +207,7 @@ void net_send_smtp(ip4_t dst, uint16_t dst_port,
         kprintf("smtp: waiting for ARP reply before TCP SYN\n");
         for (int i = 0; i < 1000; i++)
         {
-            virtio_net_poll();
+            e1000_poll();
             for (volatile int j = 0; j < 10000; j++)
                 ;
         }
@@ -221,7 +221,7 @@ void net_send_smtp(ip4_t dst, uint16_t dst_port,
 
     for (int i = 0; i < 2000; i++)
     {
-        virtio_net_poll();
+        e1000_poll();
         for (volatile int j = 0; j < 10000; j++)
             ;
         if (tcp_pcb.state == TCP_STATE_ESTABLISHED)
