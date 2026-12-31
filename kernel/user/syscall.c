@@ -691,14 +691,22 @@ static uint64_t sys_wait(uint64_t pid)
     if (!self)
         return (uint64_t)-1;
 
+    /* pid == -2: non-blocking "any child" (WNOHANG) */
+    if (pid == (uint64_t)-2) {
+        process_t *z = proc_find_zombie_child(self->pid);
+        if (!z)
+            return (uint64_t)-1;
+        int code = z->exit_code;
+        proc_reap(z);
+        return (uint64_t)(int64_t)code;
+    }
+
     for (;;) {
         if (pid == (uint64_t)-1) {
             process_t *z = proc_find_zombie_child(self->pid);
             if (z) {
                 int code = z->exit_code;
-                uint32_t zpid = z->pid;
                 proc_reap(z);
-                (void)zpid;
                 return (uint64_t)(int64_t)code;
             }
         } else {

@@ -17,6 +17,9 @@
 #define O_RDONLY 0x01
 #endif
 
+#define WAIT_ANY    ((long)-1)
+#define WAIT_NOHANG ((long)-2)
+
 #define MAX_UNITS 16
 #define NAME_MAX 64
 #define PATH_MAX 128
@@ -79,9 +82,9 @@ static long spawn_path(const char *path)
     return __syscall3(SYS_SPAWN, (long)path, 0, 0);
 }
 
-static long wait_any(void)
+static long wait_poll(void)
 {
-    return __syscall1(SYS_WAIT, (long)-1);
+    return __syscall1(SYS_WAIT, WAIT_NOHANG);
 }
 
 static void trim(char *s)
@@ -236,12 +239,9 @@ int main(void)
     }
 
     for (;;) {
-        long code = wait_any();
-        if (code == (long)-1) {
-            __syscall1(SYS_YIELD, 0);
-            continue;
-        }
-        on_exit_code(code);
+        long code = wait_poll();
+        if (code != (long)-1)
+            on_exit_code(code);
     }
 
     return 0;
