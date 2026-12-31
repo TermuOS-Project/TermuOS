@@ -37,6 +37,7 @@ set(KERNEL_C_SRCS
     drivers/serial/serial.c
     drivers/net/pci.c
     drivers/net/virtio_net.c
+    drivers/net/e1000.c
     drivers/gpu/virtio_gpu_vq.c
     drivers/sound/virtio_snd.c
     drivers/speaker/speaker.c

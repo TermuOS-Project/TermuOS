@@ -119,6 +119,8 @@ add_custom_target(run
           -m 125M
           -netdev user,id=net0,hostfwd=tcp::8080-:8080
           -device virtio-net-pci,netdev=net0,disable-modern=on
+          -netdev user,id=net1
+          -device e1000,netdev=net1
           -device virtio-gpu-pci
           -audiodev sdl,id=snd
           -device virtio-sound-pci,audiodev=snd

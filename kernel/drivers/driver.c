@@ -100,6 +100,7 @@ extern void virtio_net_register();
 extern void virtio_gpu_driver_register(void);
 extern void speaker_driver_register(void);
 extern void virtio_snd_driver_register(void);
+extern void e1000_register(void);
 
 void drivers_register_all(void)
 {
@@ -108,4 +109,5 @@ void drivers_register_all(void)
     virtio_net_register();
     virtio_snd_driver_register();
     speaker_driver_register();
+    e1000_register();
 }
