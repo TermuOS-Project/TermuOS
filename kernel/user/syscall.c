@@ -1105,6 +1105,29 @@ static uint64_t sys_event_wait(uint64_t h)
     return (uint64_t)ob_event_wait(obj);
 }
 
+static uint64_t sys_pci_list(uint64_t user_buf, uint64_t max, uint64_t net_only)
+{
+    process_t *proc = cur_proc();
+    pci_user_dev_t tmp[PCI_USER_MAX];
+
+    if (!proc || !user_buf)
+        return (uint64_t)-1;
+    if (proc->pagemap)
+        vmm_switch(proc->pagemap);
+
+    if (max == 0 || max > PCI_USER_MAX)
+        max = PCI_USER_MAX;
+
+    int n = pci_enumerate(tmp, (int)max, net_only ? 1 : 0);
+    if (n <= 0)
+        return 0;
+
+    if (copy_to_user(proc, user_buf, tmp, (size_t)n * sizeof(pci_user_dev_t)) != 0)
+        return (uint64_t)-1;
+
+    return (uint64_t)n;
+}
+
 /* ── dispatch ────────────────────────────────────────────────────────────── */
 
 uint64_t
@@ -1204,6 +1227,8 @@ syscall_dispatch(uint64_t num, uint64_t a, uint64_t b, uint64_t c, uint64_t d, u
         return sys_event_reset(a);
     case SYS_EVENT_WAIT:
         return sys_event_wait(a);
+    case SYS_PCI_LIST:
+        return sys_pci_list(a, b, c);
     default:
         kprintf("[kernel] unknown syscall %llu\n", num);
         return (uint64_t)-1;

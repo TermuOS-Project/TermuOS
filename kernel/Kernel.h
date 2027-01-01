@@ -79,6 +79,7 @@
 
 // Drivers - net / gpu / sound
 #include "drivers/net/virtio_net.h"
+#include "drivers/net/e1000.h"
 #include "drivers/gpu/virtio_gpu_vq.h"
 #include "drivers/gpu/gpu_fb.h"
 #include "drivers/sound/virtio_snd.h"
