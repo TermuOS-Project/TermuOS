@@ -8,6 +8,7 @@ set(TERMUOS_SRCS
     src/tcp.c
     src/http.c
     src/ipc.c
+    src/pci.c
 )
 
 add_library(termuos STATIC ${TERMUOS_SRCS})
