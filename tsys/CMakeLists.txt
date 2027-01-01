@@ -25,3 +25,5 @@ add_tsys(ls           ls/ls.c)
 add_tsys(clear        clear/clear.c)
 add_tsys(service      service/service.c)
 add_tsys(tsysd        tsysd/tsysd.c)
+add_tsys(lspci        lspci/lspci.c)
+add_tsys(lsnet        lspci/lspci.c) # same source, argv[0] differs when run as lsnet

@@ -28,6 +28,8 @@ set(TERMUOS_ISO_APPS
     clear.tsys
     service.tsys
     tsysd.tsys
+    lspci.tsys
+    lsnet.tsys
 )
 
 # disk.img

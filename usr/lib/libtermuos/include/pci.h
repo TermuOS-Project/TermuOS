@@ -15,7 +15,7 @@ struct pci_user_dev {
     uint8_t prog_if;
     uint8_t irq;
     uint8_t _pad[3];
-    uint8_t bar0;
+    uint32_t bar0;
 };
 
 /* net_only: 0 = all devices, 1 = class 0x02 only
