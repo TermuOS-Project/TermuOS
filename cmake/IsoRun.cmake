@@ -118,11 +118,9 @@ add_custom_target(run
   COMMAND ${QEMU_SYSTEM_X86_64}
           -cdrom ${TERMUOS_ISO_FILE}
           -cpu qemu64,+syscall
-          -m 125M
-          -netdev user,id=net0,hostfwd=tcp::8080-:8080
-          -device virtio-net-pci,netdev=net0,disable-modern=on
-          -netdev user,id=net1
-          -device e1000,netdev=net1
+          -m 512M
+          -netdev user,id=net0
+          -device e1000,netdev=net0
           -device virtio-gpu-pci
           -audiodev sdl,id=snd
           -device virtio-sound-pci,audiodev=snd

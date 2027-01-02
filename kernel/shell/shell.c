@@ -827,6 +827,77 @@ done:
     kprintf("httpserver: stopped\n");
 }
 
+static int snapp(char *dst, int cap, const char *s)
+{
+    int i = 0;
+    if (cap <= 0)
+        return 0;
+    while (s[i] && i < cap - 1) {
+        dst[i] = s[i];
+        i++;
+    }
+    dst[i] = 0;
+    return i;
+}
+
+static void cmd_httpget(int argc, char **argv)
+{
+    ip4_t ip;
+    uint16_t port = 80;
+    char req[256];
+    int n, off;
+
+    /* D0: httpget 10.0.2.2 [port] */
+    if (argc < 2) {
+        kprintf("usage: httpget <ip> [port]\n");
+        kprintf("  e.g. httpget 10.0.2.2 18080\n");
+        return;
+    }
+    if (parse_ip4(argv[1], &ip) != 0) {
+        kprintf("httpget: bad ip\n");
+        return;
+    }
+    if (argc >= 3)
+        port = (uint16_t)sh_atoi(argv[2]); /* or your existing parser */
+
+    kprintf("httpget: connect " IP_FMT ":%u\n", IP_ARGS(ip), port);
+    if (tcp_connect(ip, port, 50000) != 0) {
+        kprintf("httpget: connect failed\n");
+        return;
+    }
+
+    off = 0;
+    off += snapp(req + off, sizeof(req) - off, "GET / HTTP/1.0\r\n");
+    off += snapp(req + off, sizeof(req) - off, "Host: example.com\r\n");
+    off += snapp(req + off, sizeof(req) - off, "User-Agent: TermuOS\r\n");
+    off += snapp(req + off, sizeof(req) - off, "Connection: close\r\n\r\n");
+
+    n = tcp_send(req, (size_t)off);
+    kprintf("httpget: sent %d bytes\n", n);
+    if (n < 0) {
+        tcp_close();
+        return;
+    }
+
+    for (int i = 0; i < 200000; i++) {
+        e1000_poll();
+        char buf[512];
+        int r = tcp_recv(buf, sizeof(buf) - 1);
+        if (r > 0) {
+            buf[r] = 0;
+            /* avoid printf % on binary; print raw via terminal */
+            for (int j = 0; j < r; j++)
+                terminal_putchar(buf[j]);
+        }
+        /* stop if connection closed — depends on your TCP; optional timeout break */
+        for (volatile int k = 0; k < 500; k++)
+            ;
+    }
+
+    tcp_close();
+    kprintf("\nhttpget: done\n");
+}
+
 // ─── PID ─────────────────────────────────────────────────────────────────
 
 static void cmd_pid(int argc, char **argv)
@@ -1095,6 +1166,7 @@ static const command_t commands[] = {
     {"tcpconnect", cmd_tcpconnect},
     {"tcplisten", cmd_tcplisten},
     {"httpserver", cmd_httpserver},
+    {"httpget", cmd_httpget},
     {NULL, NULL}};
 
 static void dispatch(char *line)
